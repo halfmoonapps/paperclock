@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overtime Calculator: Weekly Pay, US &amp; California Rules | Paperclock</title>
+<meta name="description" content="Free overtime calculator for hourly pay. Enter your rate and the hours you worked each day to see regular pay, overtime at 1.5× and California double time, line by line.">
+<link rel="canonical" href="https://halfmoonapps.github.io/paperclock/overtime-calculator.html">
+<link rel="icon" type="image/png" href="images/favicon-64.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="apple-itunes-app" content="app-id=6847477411">
+<meta name="theme-color" content="#F4F1E8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Paperclock">
+<meta property="og:title" content="Overtime calculator: US federal and California rules">
+<meta property="og:description" content="Enter your rate and hours for the week. See regular pay, overtime and double time, line by line.">
+<meta property="og:url" content="https://halfmoonapps.github.io/paperclock/overtime-calculator.html">
+<meta property="og:image" content="https://halfmoonapps.github.io/paperclock/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Paperclock: a time card for people paid by the hour">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Overtime calculator","url":"https://halfmoonapps.github.io/paperclock/overtime-calculator.html","description":"Works out weekly regular pay, overtime and double time under US federal or California rules.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Halfmoon Apps"}}
+</script>
+<style>
+  :root {
+    --desk: #F4F1E8; --paper: #FFFEF9; --ink: #1A1B18; --muted: #6A6A62;
+    --rule: #E7E2D3; --rule-blue: #DCE6EE; --field: #8B897E; --green: #1F7A4D; --error: #B4442F;
+    --shadow: 0 1px 2px rgba(60, 50, 20, .08), 0 12px 40px rgba(60, 50, 20, .10);
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --desk: #11130F; --paper: #1A1C17; --ink: #F1EFE6; --muted: #A9A79C;
+      --rule: #2B2D26; --rule-blue: #24303A; --field: #7D7B71; --green: #5BC58E; --error: #E27A63;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 40px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--desk); color: var(--ink);
+         font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--green); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 22px; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .top nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  .top nav a:hover { color: var(--ink); }
+  h1 { font: 700 clamp(36px, 5vw, 54px)/1.05 var(--serif); letter-spacing: -1px; margin: 22px 0 14px; }
+  h2 { font: 700 clamp(26px, 3vw, 34px)/1.15 var(--serif); letter-spacing: -.5px; margin: 0 0 14px; }
+  h3 { font: 700 20px/1.3 var(--serif); margin: 26px 0 6px; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 36em; margin: 0 0 30px; }
+
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .sheet { background: var(--paper); border-radius: 6px; box-shadow: var(--shadow); padding: 26px; }
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  .settings .wide { grid-column: 1 / -1; }
+  label { font-size: 15px; font-weight: 600; }
+  .settings label { display: block; margin-bottom: 6px; }
+  input, select { width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px;
+                  background: var(--paper); color: var(--ink); font: 17px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  select { font-family: inherit; }
+  input:focus-visible, select:focus-visible, button:focus-visible, .cta:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+  .days-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  .days-head b { font-size: 15px; }
+  .day { display: grid; grid-template-columns: 1fr 120px; align-items: center; border-bottom: 1px solid var(--rule-blue); padding: 5px 0; }
+  .day input { text-align: right; }
+  .hint, .fine { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 12px 0 0; }
+  .error { color: var(--error); font-size: 15px; margin: 12px 0 0; }
+  .error:empty { display: none; }
+  button { background: none; border: 0; color: var(--green); font-family: inherit; font-size: 15px; font-weight: 600; padding: 8px 0; cursor: pointer; border-radius: 4px; }
+
+  .result { position: sticky; top: 20px; }
+  .gross { font: 700 clamp(40px, 6vw, 54px)/1.1 var(--serif); color: var(--green); font-variant-numeric: tabular-nums; margin: 2px 0 18px; }
+  .lines { font: 15px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+  .lines div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--rule-blue); }
+  .lines small { display: block; color: var(--muted); font-size: 13px; }
+  .lines .total { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 700; font-size: 17px; }
+
+  .app { display: flex; align-items: center; justify-content: space-between; gap: 26px; margin: 56px 0; padding: 30px;
+         background: linear-gradient(160deg, #2B8C5E, #1B6844); color: #F4FBF6; border-radius: 6px; }
+  .app h2 { margin-bottom: 8px; }
+  .app p { margin: 0; max-width: 34em; }
+  .cta { display: inline-block; background: #FFFEF9; color: #1A1B18; text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 12px; white-space: nowrap; }
+  .app .cta:focus-visible { outline-color: #fff; }
+  .text { max-width: 720px; padding-bottom: 40px; }
+  .text p, .text li { margin: 0 0 12px; }
+  .text ul { padding-left: 22px; }
+  footer { border-top: 1px solid var(--rule); padding: 24px 0 44px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+  footer nav a { margin-right: 20px; color: var(--muted); }
+  @media (max-width: 800px) {
+    .calc { grid-template-columns: 1fr; }
+    .result { position: static; }
+    .app { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 420px) { .sheet { padding: 20px 18px; } .lines { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="images/icon-256.png" alt="" width="32" height="32">Paperclock</a>
+    <nav><a href="support.html">Support</a></nav>
+  </header>
+
+  <main>
+    <h1>Overtime calculator</h1>
+    <p class="lead">Enter your hourly rate and the hours you worked each day. You'll see your regular pay, overtime and double time for the week, line by line.</p>
+
+    <div class="calc">
+      <form class="sheet" id="form" novalidate>
+        <div class="settings">
+          <div class="wide">
+            <label for="rule">Overtime rule</label>
+            <select id="rule">
+              <option value="us">US federal (weekly)</option>
+              <option value="ca">California (daily and weekly)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rate">Hourly rate ($)</label>
+            <input id="rate" inputmode="decimal" autocomplete="off" value="20.00" aria-describedby="error">
+          </div>
+          <div>
+            <label for="start">Week starts</label>
+            <select id="start"></select>
+          </div>
+        </div>
+        <div class="days-head"><b>Hours worked</b><button type="button" id="clear">Clear hours</button></div>
+        <div id="days"></div>
+        <p class="error" id="error" role="alert"></p>
+        <p class="hint">Type 8.5 or 8:30. Leave out unpaid breaks. The week shown is an example.</p>
+      </form>
+
+      <section class="sheet result" aria-labelledby="gross-label">
+        <div id="gross-label"><b>Gross pay for the week</b></div>
+        <div class="gross" id="gross" aria-live="polite">$890.00</div>
+        <div class="lines" id="lines"></div>
+        <p class="fine">Before tax and deductions. An estimate, not legal advice: your contract or union agreement may pay more.</p>
+      </section>
+    </div>
+
+    <section class="app">
+      <div>
+        <h2>Stop adding it up by hand.</h2>
+        <p>Paperclock for iPhone records your shifts with one tap and works out weekly overtime, or California daily and weekly overtime, as you go. Free for one job, with no sign-up and no ads.</p>
+      </div>
+      <a class="cta" href="https://apps.apple.com/app/id6847477411">Get Paperclock</a>
+    </section>
+
+    <section class="text">
+      <h2>How overtime is worked out</h2>
+      <h3>US federal rule</h3>
+      <p>Most hourly workers must be paid at least one and a half times their regular rate for hours over 40 in a workweek. Federal law has no daily limit, so a 12-hour day alone doesn't count as overtime. See the <a href="https://www.dol.gov/agencies/whd/overtime">US Department of Labor</a>.</p>
+      <p>For example, 43 hours at $20 is 40 × $20 = $800, plus 3 × $30 = $90, for $890 in total.</p>
+
+      <h3>California rule</h3>
+      <ul>
+        <li><strong>1.5×</strong> for hours over 8 in a day, up to 12, and for regular hours over 40 in a week.</li>
+        <li><strong>2×</strong> for hours over 12 in a day.</li>
+        <li><strong>All seven days of a workweek:</strong> on the seventh day, the first 8 hours are 1.5× and the rest are 2×.</li>
+      </ul>
+      <p>An hour already paid as daily overtime isn't counted again toward the 40. See the <a href="https://www.dir.ca.gov/dlse/faq_overtime.htm">California Labor Commissioner's overtime page</a>.</p>
+      <p>The calculator above includes the seventh-day rule. The Paperclock app doesn't apply it yet, so check those weeks here.</p>
+
+      <h3>When does my workweek start?</h3>
+      <p>Your employer sets it: any fixed, repeating seven days. It matters because hours from different workweeks aren't added together. If you're not sure, ask your manager or check your payslip.</p>
+
+      <h3>Does this work for every state?</h3>
+      <p>No. Some other states, including Alaska, Colorado and Nevada, have daily overtime rules that this calculator doesn't cover. Some jobs are exempt from overtime, and bonuses, commission or a second rate can change your regular rate.</p>
+
+      <h3>Do you keep what I type?</h3>
+      <p>No. The sums run in your browser, and what you type isn't sent or saved.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <nav><a href="./">Paperclock</a><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a></nav>
+    <span>© 2026 Halfmoon Apps</span>
+  </div>
+</footer>
+
+<script>
+  // Works in whole minutes and cents. `days` is seven day totals in workweek order.
+  // Same order as the app's pay engine: daily limits first, then regular time over 40 hours.
+  // The seventh-day rule (California) is only here; the app doesn't have it yet.
+  function overtime(days, rule) {
+    var DAY = 8 * 60, LONG = 12 * 60, WEEK = 40 * 60;
+    var t = { regular: 0, overtime: 0, doubleTime: 0 };
+    var allSeven = days.every(function (m) { return m > 0; });
+    days.forEach(function (m, i) {
+      var ot = 0, dt = 0, reg = m;
+      if (rule === 'ca') {
+        if (i === 6 && allSeven) { ot = Math.min(m, DAY); dt = m - ot; }
+        else { dt = Math.max(0, m - LONG); ot = Math.max(0, Math.min(m, LONG) - DAY); }
+        reg = m - ot - dt;
+      }
+      var over = Math.min(reg, Math.max(0, t.regular + reg - WEEK));
+      t.regular += reg - over; t.overtime += ot + over; t.doubleTime += dt;
+    });
+    return t;
+  }
+  // Minutes from "8", "8.5", "8,5" or "8:30"; null if it isn't a time from 0 to 24 hours.
+  function minutes(text) {
+    var s = text.trim().replace(',', '.'), m, n;
+    if (s === '') return 0;
+    if ((m = /^(\d{1,2}):([0-5]\d)$/.exec(s))) n = m[1] * 60 + +m[2];
+    else if (/^(\d+\.?\d*|\.\d+)$/.test(s)) n = Math.round(parseFloat(s) * 60);
+    else return null;
+    return n <= 1440 ? n : null;
+  }
+  function cents(text) {
+    var s = text.trim().replace(/^\$/, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    var c = Math.round(parseFloat(s) * 100);
+    return c > 0 && c <= 1000000 ? c : null;
+  }
+
+  (function () {
+    var NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    var hours = ['8.5', '8.5', '9.5', '8.5', '8', '', '']; // by weekday, Monday first
+    var el = function (id) { return document.getElementById(id); };
+    var money = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var span = function (m) { return Math.floor(m / 60) + 'h ' + ('0' + m % 60).slice(-2) + 'm'; };
+
+    NAMES.forEach(function (n, i) { el('start').add(new Option(n, i)); });
+
+    function order() {
+      var s = +el('start').value;
+      return NAMES.map(function (_, i) { return (s + i) % 7; });
+    }
+    function drawDays() {
+      el('days').innerHTML = order().map(function (d) {
+        return '<div class="day"><label for="d' + d + '">' + NAMES[d] + '</label>' +
+               '<input id="d' + d + '" data-day="' + d + '" inputmode="text" autocomplete="off" placeholder="0" aria-describedby="error"></div>';
+      }).join('');
+      NAMES.forEach(function (_, d) { el('d' + d).value = hours[d]; });
+    }
+    function update() {
+      var bad = [], rate = cents(el('rate').value);
+      el('rate').setAttribute('aria-invalid', rate === null);
+      if (rate === null) bad.push('Enter an hourly rate, such as 20 or 18.50.');
+      var days = order().map(function (d) {
+        var m = minutes(el('d' + d).value);
+        el('d' + d).setAttribute('aria-invalid', m === null);
+        if (m === null) bad.push(NAMES[d] + ': enter up to 24 hours, such as 8.5 or 8:30.');
+        return m;
+      });
+      var message = bad.join(' ');
+      if (el('error').textContent !== message) el('error').textContent = message;
+      if (bad.length) { el('gross').textContent = '–'; el('lines').innerHTML = ''; return; }
+
+      var t = overtime(days, el('rule').value), total = 0;
+      var rows = [['Regular', t.regular, 1], ['Overtime', t.overtime, 1.5], ['Double time', t.doubleTime, 2]]
+        .filter(function (r) { return r[1] > 0 || r[2] === 1; })
+        .map(function (r) {
+          var pay = Math.round(r[1] * rate * r[2] / 60);
+          total += pay;
+          return '<div><span>' + r[0] + '<small>' + span(r[1]) + ' × ' + money(rate) + (r[2] > 1 ? ' × ' + r[2] : '') + '</small></span><span>' + money(pay) + '</span></div>';
+        });
+      rows.push('<div class="total"><span>Total<small>' + span(t.regular + t.overtime + t.doubleTime) + ' worked</small></span><span>' + money(total) + '</span></div>');
+      el('lines').innerHTML = rows.join('');
+      el('gross').textContent = money(total);
+    }
+    el('form').addEventListener('input', function (e) {
+      if (e.target.dataset.day) hours[e.target.dataset.day] = e.target.value;
+      if (e.target.id === 'start') drawDays();
+      update();
+    });
+    el('form').addEventListener('submit', function (e) { e.preventDefault(); });
+    el('clear').addEventListener('click', function () {
+      hours = hours.map(function () { return ''; });
+      drawDays(); update(); el('d' + order()[0]).focus();
+    });
+    drawDays(); update();
+  })();
+</script>
+</body>
+</html>
